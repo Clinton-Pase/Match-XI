@@ -1,69 +1,214 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
+const slides = [
+  { file: "saka.JPG", alt: "Bukayo Saka", caption: "Call the lineup." },
+  { file: "gabi (1).JPG", alt: "Gabriel celebrating", caption: "Back your picks." },
+  { file: "rice.JPG", alt: "Declan Rice", caption: "Play for 15." },
+  { file: "havertz.JPG", alt: "Kai Havertz", caption: "Share your XI." },
+  { file: "shirt.JPG", alt: "Arsenal home shirt", caption: "Climb the table." },
+];
+
+const fieldClass =
+  "mt-2 block w-full rounded-xl border border-[#d4c8c5] bg-white px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ae1830]";
+
+const primaryClass =
+  "w-full rounded-xl bg-[#ae1830] px-5 py-3.5 font-semibold text-white enabled:hover:bg-[#8e1226] disabled:opacity-60";
+
+type Panel = "intro" | "signup" | "login";
+
+export default function HomePage() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [panel, setPanel] = useState<Panel>("intro");
+
+  const isSignup = panel === "signup";
+
+  useEffect(() => {
+    if (paused || panel !== "intro") return;
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!motion.matches) {
+        setActiveSlide((current) => (current + 1) % slides.length);
+      }
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [paused, panel]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="grid min-h-dvh place-items-center bg-[#200b12] p-3 sm:p-8">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-[#fffaf7] text-[#211016] md:grid-cols-[1.1fr_1fr]">
+        <section
+          aria-label="Arsenal photos"
+          className="relative isolate m-2 min-h-[300px] overflow-hidden rounded-[1.25rem] bg-[#4c1020] md:min-h-[610px]"
+        >
+          <div
+            className="absolute inset-0 flex transition-transform duration-700 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(-${activeSlide * 100}%)` }}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {slides.map((slide, index) => (
+              <div
+                key={slide.file}
+                aria-hidden={index !== activeSlide}
+                className="relative h-full w-full shrink-0"
+              >
+                <Image
+                  src={`/arsenal/${encodeURIComponent(slide.file)}`}
+                  alt={slide.alt}
+                  fill
+                  loading={index === 0 ? "eager" : "lazy"}
+                  sizes="(min-width: 1200px) 610px, (min-width: 768px) 55vw, 100vw"
+                  className="object-cover object-[center_30%]"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/10 to-transparent" />
+
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
+            <p
+              key={activeSlide}
+              className="text-4xl matchday-italic font-black leading-none tracking-tight motion-safe:animate-[matchday-enter_450ms_ease-out_both] sm:text-6xl"
+            >
+              {slides[activeSlide].caption}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex" role="group" aria-label="Choose a photo">
+                {slides.map((slide, index) => (
+                  <button
+                    key={slide.file}
+                    type="button"
+                    aria-label={slide.alt}
+                    aria-pressed={index === activeSlide}
+                    onClick={() => {
+                      setPaused(true);
+                      setActiveSlide(index);
+                    }}
+                    className="grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full ${
+                        index === activeSlide ? "w-6 bg-white" : "w-3 bg-white/60"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {panel === "intro" && (
+                <button
+                  type="button"
+                  onClick={() => setPaused((current) => !current)}
+                  className="min-h-11 rounded-full bg-black/40 px-4 text-sm motion-reduce:hidden"
+                >
+                  {paused ? "Play" : "Pause"}
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section className="flex items-center px-6 py-10 sm:px-12">
+          <div
+            key={panel}
+            className="mx-auto w-full max-w-sm motion-safe:animate-[matchday-enter_350ms_ease-out_both]"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {panel === "intro" ? (
+              <>
+                <h1 className="text-5xl font-black leading-none tracking-[-0.065em] sm:text-6xl">
+                  Matchday <span className="text-[#ae1830]">XI</span>
+                </h1>
+
+                <p className="mt-5 text-lg leading-relaxed matchday-italic text-[#604c51]">
+                  Predict Arsenal’s starting XI, share your lineup and see where
+                  you rank in your group.
+                </p>
+
+                <div className="mt-8 grid gap-3">
+                  <button
+                    type="button"
+                    className={primaryClass}
+                    onClick={() => setPanel("signup")}
+                  >
+                    Sign up
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPanel("login")}
+                    className="w-full rounded-xl border border-[#d4c8c5] px-5 py-3.5 font-semibold hover:bg-[#f3e9e6]"
+                  >
+                    Log in
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setPanel("intro")}
+                  className="mb-6 text-sm font-semibold text-[#8e1226] underline"
+                >
+                  Back to Matchday XI
+                </button>
+
+                <h1 className="text-4xl font-black tracking-tight">
+                  {isSignup ? "Create your account" : "Welcome back"}
+                </h1>
+
+                <form
+                  className="mt-6 space-y-4"
+                  onSubmit={(event) => event.preventDefault()}
+                >
+                  <label className="block text-sm font-semibold">
+                    Email
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      required
+                      className={fieldClass}
+                    />
+                  </label>
+
+                  <label className="block text-sm font-semibold">
+                    Password
+                    <input
+                      type="password"
+                      name="password"
+                      autoComplete={isSignup ? "new-password" : "current-password"}
+                      required
+                      className={fieldClass}
+                    />
+                  </label>
+
+                  <button type="submit" disabled className={primaryClass}>
+                    {isSignup ? "Create account" : "Log in"}
+                  </button>
+
+                  <p className="text-sm text-[#604c51]">
+                    Account access will be enabled when authentication is connected.
+                  </p>
+                </form>
+
+                <button
+                  type="button"
+                  onClick={() => setPanel(isSignup ? "login" : "signup")}
+                  className="mt-5 text-sm font-semibold text-[#8e1226] underline"
+                >
+                  {isSignup ? "Already have an account? Log in" : "New here? Sign up"}
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -23,4 +24,61 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes matchday-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.matchday-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.matchday-photos {
+  min-width: 0;
+  min-height: 0;
+  height: clamp(260px, 70vw, 360px);
+  overflow: hidden;
+}
+
+.matchday-photo {
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+@media (min-width: 768px) {
+  .matchday-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .matchday-photos {
+    height: clamp(460px, 68vh, 610px);
+  }
+} 
+
+.matchday-shell {
+  font-family: var(--font-fira-regular), sans-serif;
+  border-radius: 8px;
+}
+
+.matchday-shell :is(h1, p, button, label, input) {
+  font-weight: 400;
+}
+
+.matchday-shell .matchday-italic {
+  font-family: var(--font-fira-light-italic), sans-serif;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.matchday-photos {
+  border-radius: 5px;
 }
