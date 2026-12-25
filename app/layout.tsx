@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { Fira_Sans } from "next/font/google";
+import MatchdayShell from "./MatchdayShell";
 
 const firaRegular = Fira_Sans({
   subsets: ["latin"],
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   lang="en"
   className={`${firaRegular.variable} ${firaLightItalic.variable}`}
 >
-      <body>{children}</body>
+     <body>
+  <MatchdayShell>{children}</MatchdayShell>
+</body>
     </html>
   );
 }
