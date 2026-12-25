@@ -1,14 +1,22 @@
 "use client";
 
+import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { auth } from "../lib/firebase";
+
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const slides = [
-  { file: "saka.JPG", alt: "Bukayo Saka", caption: "Call the lineup." },
-  { file: "gabi (1).JPG", alt: "Gabriel celebrating", caption: "Back your picks." },
-  { file: "rice.JPG", alt: "Declan Rice", caption: "Play for 15." },
-  { file: "havertz.JPG", alt: "Kai Havertz", caption: "Share your XI." },
-  { file: "shirt.JPG", alt: "Arsenal home shirt", caption: "Climb the table." },
+  { file: "saka.JPG", alt: "Bukayo Saka", caption: ["Call the", "lineup."] },
+  { file: "gabi (1).JPG", alt: "Gabriel celebrating", caption: ["Back your", "picks."] },
+  { file: "rice.JPG", alt: "Declan Rice", caption: ["Play for 15pts every", "matchday"] },
+  { file: "havertz.JPG", alt: "Kai Havertz", caption: ["Share your", "XI."] },
+  { file: "shirt.JPG", alt: "Arsenal home shirt", caption: ["Climb the", "table."] },
 ];
 
 const fieldClass =
@@ -26,6 +34,39 @@ export default function HomePage() {
 
   const isSignup = panel === "signup";
 
+  const router = useRouter();
+const [authBusy, setAuthBusy] = useState(false);
+const [authError, setAuthError] = useState("");
+
+async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  if (authBusy) return;
+
+  const data = new FormData(event.currentTarget);
+  const email = String(data.get("email") ?? "").trim();
+  const password = String(data.get("password") ?? "");
+
+  setAuthBusy(true);
+  setAuthError("");
+
+  try {
+    if (isSignup) {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+
+    router.replace("/onboarding");
+  } catch {
+    setAuthError(
+      isSignup
+        ? "Couldn’t create your account. Check your details or try logging in."
+        : "Couldn’t log in. Check your email and password and try again.",
+    );
+    setAuthBusy(false);
+  }
+}
+
   useEffect(() => {
     if (paused || panel !== "intro") return;
 
@@ -41,10 +82,10 @@ export default function HomePage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-[#200b12] p-3 sm:p-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-[#fffaf7] text-[#211016] md:grid-cols-[1.1fr_1fr]">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-[0rem] bg-[#fffaf7] text-[#211016] md:grid-cols-[1.1fr_1fr]">
         <section
           aria-label="Arsenal photos"
-          className="relative isolate m-2 min-h-[300px] overflow-hidden rounded-[1.25rem] bg-[#4c1020] md:min-h-[610px]"
+          className="relative isolate m-2 min-h-[300px] overflow-hidden  bg-[#4c1020] md:min-h-[610px]"
         >
           <div
             className="absolute inset-0 flex transition-transform duration-700 ease-out motion-reduce:transition-none"
@@ -73,9 +114,12 @@ export default function HomePage() {
           <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
             <p
               key={activeSlide}
-              className="text-4xl matchday-italic font-black leading-none tracking-tight motion-safe:animate-[matchday-enter_450ms_ease-out_both] sm:text-6xl"
+              className="text-4xl  font-black leading-none tracking-tight motion-safe:animate-[matchday-enter_450ms_ease-out_both] sm:text-6xl"
             >
-              {slides[activeSlide].caption}
+            {slides[activeSlide].caption[0]}{" "}
+<span className="matchday-italic">
+  {slides[activeSlide].caption[1]}
+</span>
             </p>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -121,11 +165,19 @@ export default function HomePage() {
           >
             {panel === "intro" ? (
               <>
-                <h1 className="text-5xl font-black leading-none tracking-[-0.065em] sm:text-6xl">
-                  Matchday <span className="text-[#ae1830]">XI</span>
-                </h1>
-
-                <p className="mt-5 text-lg leading-relaxed matchday-italic text-[#604c51]">
+       <h1 className="text-5xl leading-none tracking-[-0.065em] sm:text-6xl">
+  <span
+    style={{
+      fontFamily: "var(--font-fira-light-italic), sans-serif",
+      fontWeight: 300,
+      fontStyle: "italic",
+    }}
+  >
+    Matchday
+  </span>{" "}
+  <span className="text-[#ae1830]">XI</span>
+</h1>
+                <p className="mt-5 text-lg leading-relaxed  text-[#604c51]">
                   Predict Arsenal’s starting XI, share your lineup and see where
                   you rank in your group.
                 </p>
@@ -134,14 +186,20 @@ export default function HomePage() {
                   <button
                     type="button"
                     className={primaryClass}
-                    onClick={() => setPanel("signup")}
+                onClick={() => {
+  setAuthError("");
+  setPanel("signup");
+}}
                   >
                     Sign up
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setPanel("login")}
+                 onClick={() => {
+  setAuthError("");
+  setPanel("login");
+}}
                     className="w-full rounded-xl border border-[#d4c8c5] px-5 py-3.5 font-semibold hover:bg-[#f3e9e6]"
                   >
                     Log in
@@ -152,7 +210,10 @@ export default function HomePage() {
               <>
                 <button
                   type="button"
-                  onClick={() => setPanel("intro")}
+                onClick={() => {
+  setAuthError("");
+  setPanel("intro");
+}}
                   className="mb-6 text-sm font-semibold text-[#8e1226] underline"
                 >
                   Back to Matchday XI
@@ -164,7 +225,7 @@ export default function HomePage() {
 
                 <form
                   className="mt-6 space-y-4"
-                  onSubmit={(event) => event.preventDefault()}
+                onSubmit={handleAuthSubmit}
                 >
                   <label className="block text-sm font-semibold">
                     Email
@@ -192,14 +253,23 @@ export default function HomePage() {
                     {isSignup ? "Create account" : "Log in"}
                   </button>
 
-                  <p className="text-sm text-[#604c51]">
-                    Account access will be enabled when authentication is connected.
-                  </p>
+            <button type="submit" disabled={authBusy} className={primaryClass}>
+  {authBusy ? "Please wait…" : isSignup ? "Create account" : "Log in"}
+</button>
+
+{authError && (
+  <p role="alert" className="text-sm text-[#ae1830]">
+    {authError}
+  </p>
+)}
                 </form>
 
                 <button
                   type="button"
-                  onClick={() => setPanel(isSignup ? "login" : "signup")}
+             onClick={() => {
+  setAuthError("");
+  setPanel(isSignup ? "login" : "signup");
+}}
                   className="mt-5 text-sm font-semibold text-[#8e1226] underline"
                 >
                   {isSignup ? "Already have an account? Log in" : "New here? Sign up"}
