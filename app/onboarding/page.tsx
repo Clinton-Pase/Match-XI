@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { auth, db } from "../../lib/firebase";
+import AccountToast from "../AppToast";
 
 const avatars = [
   { id: "ball", icon: "⚽", label: "Football" },
@@ -19,6 +20,7 @@ type AvatarId = (typeof avatars)[number]["id"];
 export default function OnboardingPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
+  const [showSignupToast, setShowSignupToast] = useState(false);
   const [avatar, setAvatar] = useState<AvatarId>("ball");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -38,9 +40,11 @@ export default function OnboardingPage() {
 
         if (profile.exists()) {
           router.replace("/fixtures");
-        } else {
-          setReady(true);
-        }
+         } else {
+  const welcome = new URLSearchParams(window.location.search).get("welcome");
+  setShowSignupToast(welcome === "signup");
+  setReady(true);
+}
       } catch {
         if (active) {
           setError("Couldn’t load your profile. Refresh to try again.");
@@ -81,6 +85,12 @@ export default function OnboardingPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-[#200b12] p-4">
+        {ready && showSignupToast && (
+  <AccountToast
+    title="Account created successfully."
+    returnTo="/onboarding"
+  />
+)}
       <section className="w-full max-w-sm rounded-lg bg-[#fffaf7] p-6 text-[#211016]">
         <h1 className="text-3xl">Set up your profile</h1>
 

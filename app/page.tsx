@@ -31,6 +31,7 @@ export default function HomePage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [panel, setPanel] = useState<Panel>("intro");
+const [showPassword, setShowPassword] = useState(false);
 
   const isSignup = panel === "signup";
 
@@ -46,17 +47,19 @@ async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
   const email = String(data.get("email") ?? "").trim();
   const password = String(data.get("password") ?? "");
 
+
+
   setAuthBusy(true);
   setAuthError("");
 
   try {
-    if (isSignup) {
-      await createUserWithEmailAndPassword(auth, email, password);
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-
-    router.replace("/onboarding");
+   if (isSignup) {
+  await createUserWithEmailAndPassword(auth, email, password);
+router.replace("/onboarding?welcome=signup");
+} else {
+  await signInWithEmailAndPassword(auth, email, password);
+  router.replace("/fixtures?welcome=login");
+}
   } catch {
     setAuthError(
       isSignup
@@ -79,6 +82,12 @@ async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
 
     return () => window.clearInterval(timer);
   }, [paused, panel]);
+
+  function openPanel(nextPanel: Panel) {
+  setAuthError("");
+  setShowPassword(false);
+  setPanel(nextPanel);
+}
 
   return (
     <main className="grid min-h-dvh place-items-center bg-[#200b12] p-3 sm:p-8">
@@ -238,21 +247,34 @@ async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
                     />
                   </label>
 
-                  <label className="block text-sm font-semibold">
-                    Password
-                    <input
-                      type="password"
-                      name="password"
-                      autoComplete={isSignup ? "new-password" : "current-password"}
-                      required
-                      className={fieldClass}
-                    />
-                  </label>
+                  <div>
+  <label htmlFor="auth-password" className="block text-sm font-semibold">
+    Password
+  </label>
 
-                  <button type="submit" disabled className={primaryClass}>
-                    {isSignup ? "Create account" : "Log in"}
-                  </button>
+  <div className="relative">
+    <input
+      id="auth-password"
+      name="password"
+      type={showPassword ? "text" : "password"}
+      autoComplete={isSignup ? "new-password" : "current-password"}
+      minLength={isSignup ? 6 : undefined}
+      required
+      className={`${fieldClass} pr-20`}
+    />
 
+    <button
+      type="button"
+      onClick={() => setShowPassword((visible) => !visible)}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+      className="absolute inset-y-0 right-0 px-4 text-sm text-[#8e1226]"
+    >
+      {showPassword ? "Hide" : "Show"}
+    </button>
+  </div>
+</div>
+
+             
             <button type="submit" disabled={authBusy} className={primaryClass}>
   {authBusy ? "Please wait…" : isSignup ? "Create account" : "Log in"}
 </button>
@@ -264,16 +286,7 @@ async function handleAuthSubmit(event: FormEvent<HTMLFormElement>) {
 )}
                 </form>
 
-                <button
-                  type="button"
-             onClick={() => {
-  setAuthError("");
-  setPanel(isSignup ? "login" : "signup");
-}}
-                  className="mt-5 text-sm font-semibold text-[#8e1226] underline"
-                >
-                  {isSignup ? "Already have an account? Log in" : "New here? Sign up"}
-                </button>
+    
               </>
             )}
           </div>
